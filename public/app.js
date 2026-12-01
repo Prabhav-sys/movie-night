@@ -668,6 +668,7 @@ function renderScreen() {
   video.classList.toggle('hidden', !stream);
   $('screen-label').classList.toggle('hidden', !stream);
   $('movie-audio').classList.toggle('hidden', !stream || isOwn);
+  $('fullscreen').classList.toggle('hidden', !stream);
 
   if (stream) {
     const streamChanged = video.srcObject !== stream;
@@ -724,7 +725,71 @@ $('movie-audio').onclick = async () => {
     toast('No movie audio track received yet. Ask the presenter to reshare the video tab with tab audio enabled.');
   }
 };
+// ==========================================
+// FULLSCREEN MOVIE VIEWING
+// ==========================================
+function updateFullscreenButton() {
+  const stage = $('stage');
+  const button = $('fullscreen');
 
+  const isFullscreen =
+    document.fullscreenElement === stage ||
+    document.webkitFullscreenElement === stage;
+
+  button.querySelector('span').textContent = isFullscreen
+    ? 'Exit full screen'
+    : 'Full screen';
+
+  button.setAttribute(
+    'aria-label',
+    isFullscreen ? 'Exit full screen' : 'Enter full screen'
+  );
+}
+
+$('fullscreen').onclick = async () => {
+  const stage = $('stage');
+  const video = $('screen-video');
+
+  try {
+    // Exit standard fullscreen if it is already active.
+    if (document.fullscreenElement) {
+      await document.exitFullscreen();
+      return;
+    }
+
+    // Exit WebKit fullscreen where supported.
+    if (document.webkitFullscreenElement && document.webkitExitFullscreen) {
+      document.webkitExitFullscreen();
+      return;
+    }
+
+    // Standard fullscreen: most desktop browsers and supported mobile browsers.
+    if (stage.requestFullscreen) {
+      await stage.requestFullscreen();
+      return;
+    }
+
+    // Older WebKit element fullscreen.
+    if (stage.webkitRequestFullscreen) {
+      stage.webkitRequestFullscreen();
+      return;
+    }
+
+    // Some iPhones support native fullscreen on the video element only.
+    if (video.webkitEnterFullscreen) {
+      video.webkitEnterFullscreen();
+      return;
+    }
+
+    toast('Full screen is not available in this browser.');
+  } catch (error) {
+    console.error('Fullscreen error:', error);
+    toast('Could not open full screen on this device or browser.');
+  }
+};
+
+document.addEventListener('fullscreenchange', updateFullscreenButton);
+document.addEventListener('webkitfullscreenchange', updateFullscreenButton);
 
 // ==========================================
 // 8. CHAT, REACTIONS & ROOM ACTIONS
