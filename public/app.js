@@ -791,6 +791,46 @@ $('fullscreen').onclick = async () => {
 document.addEventListener('fullscreenchange', updateFullscreenButton);
 document.addEventListener('webkitfullscreenchange', updateFullscreenButton);
 
+// Hide fullscreen controls after a few seconds of inactivity.
+let fullscreenControlsTimer;
+
+function isStageFullscreen() {
+  const stage = $('stage');
+
+  return (
+    document.fullscreenElement === stage ||
+    document.webkitFullscreenElement === stage
+  );
+}
+
+function showFullscreenControls() {
+  const stage = $('stage');
+
+  // Outside fullscreen, controls should always remain visible.
+  if (!isStageFullscreen()) {
+    stage.classList.remove('controls-hidden');
+    clearTimeout(fullscreenControlsTimer);
+    return;
+  }
+
+  stage.classList.remove('controls-hidden');
+  clearTimeout(fullscreenControlsTimer);
+
+  fullscreenControlsTimer = setTimeout(() => {
+    if (isStageFullscreen()) {
+      stage.classList.add('controls-hidden');
+    }
+  }, 3000);
+}
+
+// Tap on mobile, or move the mouse on desktop, to show controls again.
+$('stage').addEventListener('pointerdown', showFullscreenControls);
+$('stage').addEventListener('pointermove', showFullscreenControls);
+
+// Start the timer when entering fullscreen and reset when exiting.
+document.addEventListener('fullscreenchange', showFullscreenControls);
+document.addEventListener('webkitfullscreenchange', showFullscreenControls);
+
 // ==========================================
 // 8. CHAT, REACTIONS & ROOM ACTIONS
 // ==========================================

@@ -973,3 +973,18 @@ input::placeholder {
     flex-wrap: wrap;
   }
 }
+
+/* Smoothly hide the movie controls during fullscreen playback */
+.stage .screen-label,
+.stage .fullscreen-button,
+.stage .movie-audio {
+  transition: opacity 0.25s ease, visibility 0.25s ease;
+}
+
+.stage.controls-hidden .screen-label,
+.stage.controls-hidden .fullscreen-button,
+.stage.controls-hidden .movie-audio {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
