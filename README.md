@@ -13,12 +13,6 @@ npm start
 
 Open http://localhost:3000. For other devices, deploy on an HTTPS server that supports WebSockets. Only share content you have permission to share.
 
-## Deploy on Render
-
-Push the contents of this folder to a GitHub repository, connect that repo to Render, and create a **Web Service** (not a static site). Set runtime Node, build command `npm install`, start command `npm start`, and leave root directory blank if package.json is at the repo root. No environment variables are required for basic STUN-only operation. Render assigns PORT automatically. `/health` returns `ok`.
-
-Use exactly one server instance: room state exists in memory and separate instances cannot communicate. Deploys/restarts interrupt connections and clear room membership. The browser attempts to reconnect and rebuild connections; chat history is not recovered. Free Render instances can sleep, have quotas, and may restart. For more reliable long sessions, use an always-on paid single-instance web service or a properly maintained VPS, plus TURN. Neither eliminates interruptions.
-
 ## Optional TURN relay (recommended for restrictive networks)
 
 A separate TURN service is NOT included or automatically provisioned. Obtain a TURN service supporting TURN REST API / coturn shared-secret authentication. Set the following environment variables on your web service:
